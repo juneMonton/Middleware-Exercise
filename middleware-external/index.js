@@ -42,6 +42,18 @@ app.post("/", (req, res) => {
   res.send(`${greeting}\n\n${describeSubjects(subjects)}`);
 });
 
+// Error-handling middleware: four parameters instead of three, which is how
+// Express recognises it. Registered after the routes so it catches whatever
+// they - or express.json() - throw. Without it, malformed JSON produces a
+// default HTML page containing a stack trace.
+app.use((err, req, res, next) => {
+  if (err instanceof SyntaxError && err.status === 400) {
+    res.status(400).send("Request body must be valid JSON.");
+    return;
+  }
+  next(err);
+});
+
 app.listen(PORT, () => {
   console.log(`middleware-external listening on http://localhost:${PORT}`);
 });
